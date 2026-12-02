@@ -183,7 +183,11 @@ window.__ModuleLoader__.load({
 
       const subscribe = function subscribe(listener) {
         const unsubscribeWorkspaces = workspaceSubscribe.call(this, listener)
-        const unsubscribeSessions = sessionList.subscribe(listener)
+        // Session summaries only move sections while recency sorting is active.
+        const notifySession = () => {
+          if (wantsRecency(currentView().view)) listener()
+        }
+        const unsubscribeSessions = sessionList.subscribe(notifySession)
         return () => {
           unsubscribeWorkspaces()
           unsubscribeSessions()
