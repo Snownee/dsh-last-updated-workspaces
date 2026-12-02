@@ -1,62 +1,72 @@
+# Recently updated workspace order
+
+A DeepSeek Harness (DSH) sidebar enhancement: when the sidebar **groups by workspace** ("WorkSpace" or "Workspace Tree") and **orders by "Last updated"**, the workspace sections themselves are also ordered from newest to oldest activity.
+
+DSH only sorts Sessions inside a workspace by recency; the sections stay in Workspace registry order. This plugin adds that missing layer between workspaces.
+
 # 工作区按最近更新排序
 
 一个 DeepSeek Harness（DSH）侧边栏增强插件：当侧边栏**按工作区分组**（「按工作区」或「按工作区树」）且**排序方式为「最近更新」**时，让各个工作区块之间也按最近更新时间从新到旧排列。
 
 DSH 原本只对工作区内部的会话按最近更新排序，工作区块本身固定为工作区注册表的顺序；这个插件补上工作区之间的那一层排序。
 
-## 行为
+中文说明：[README.zh.md](README.zh.md)
 
-- 每个工作区的排序键，是它名下会话 `updatedAt` 的最大值。子代理来源的会话不参与计算，因为它们本来就不显示在侧边栏。
-- 没有任何会话的工作区排在有活动的工作区之后，彼此保持注册表顺序；时间完全相同时同样保持注册表顺序。
-- 「按工作区」和「按工作区树」都生效；树形分组下，同一层里的兄弟工作区各自按最近更新排序。
-- 「单列表」与「手动排序」不介入：单列表本来就不显示工作区块，手动模式下工作区仍然是用户拖动后的顺序。
-- 工作区注册表的持久顺序不会被改写。排序视图里拖动工作区不会产生任何写入（拖动没有可见效果），切回「手动排序」时仍是原来的排列。
+## Behavior
 
-判断当前模式读取的是侧边栏自己持久化的视图状态：在 `dsh.workspace.view.vN` 各版本键中取版本号最大的一个。从未改过视图设置时按默认值「按工作区 + 最近更新」处理，插件直接生效。
+- Each workspace's sort key is the newest `updatedAt` among its Sessions. Subagent sessions are excluded because they never appear in the sidebar.
+- Workspaces without any Session rank after active ones, keeping registry order among themselves; exact time ties also keep registry order.
+- Applies to both "WorkSpace" and "Workspace Tree": in tree mode, sibling workspaces at the same level are ordered by recency.
+- "In one list" and "Manual" ordering are untouched: the flat list has no workspace sections, and Manual keeps the order the user dragged.
+- The durable registry order is never rewritten. Dragging a workspace while sorted produces no write (the drag has no visible effect), so switching back to "Manual" still shows the previous arrangement.
 
-## 安装
+The current mode is read from the sidebar's persisted view state: the highest-version key among `dsh.workspace.view.vN`. When the view has never been changed, the default ("WorkSpace" + "Last updated") applies and the plugin is active immediately.
 
-这是一个 DSH bundle，在 Plugins 的「Add plugin」里选择这个本地目录即可；也可以让 agent 调用 `plugin_manager` 的 `install_bundle`，目标填该目录的绝对路径。
+## Install
 
-安装后它出现在 **设置 → 插件** 里，标题为「工作区按最近更新排序」。插件没有配置项。
+This is a DSH bundle. In Plugins, use "Add plugin" and pick this local directory; an agent can also call `plugin_manager`'s `install_bundle` with the directory's absolute path.
 
-## 使用与验证
+After installation it appears in **Settings → Plugins** as "Recently updated workspace order". It has no options.
 
-1. 侧边栏顶部的视图选项里，分组方式选「按工作区」，排序方式选「最近更新」。
-2. 观察各工作区块的顺序：最近有会话活动的工作区在最上面。
-3. 在靠后的一个工作区里发一条消息，它应该跳到最前面。
+## Use and verify
 
-如果安装后没有变化，刷新一次页面——客户端模块是热更新进去的，刷新可以确保加载到最新版本。
+1. In the sidebar view options, set Group by to "WorkSpace" and Order by to "Last updated".
+2. Watch the section order: the workspace with the newest Session activity is first.
+3. Send a message in a lower workspace; it should jump to the top.
 
-行为测试用 `npm test` 运行（只需要 Node，不安装其他依赖）。
+If nothing changes after installation, refresh the page: client modules are loaded through HMR, and a refresh guarantees the latest version.
 
-## 实现
+Behavior tests run with `npm test` (Node only, no dependencies).
 
-侧边栏浏览器（`@deepseek-ai/dsh-client-ui-workspace`）从客户端的工作区快照 `IWorkspaces.list` 派生工作区块，并按快照里 `items` 的顺序渲染；它没有提供重排工作区块的扩展点。插件于是在客户端包住这个快照源：
+## Implementation
 
-- `getSnapshot`：满足条件时返回 `items` 已按最近更新排序的快照；顺序没有变化时原样返回原快照，避免多余的重新渲染。
-- `subscribe`：同时订阅会话列表，因为排序结果会随会话摘要变化；仅在排序生效时转发这些变化。
-- `insertBefore`：排序生效时拦截工作区的顺序写入并返回已完成，拖动不再改写注册表的持久顺序。
-- `apply` 里的两个 `ctx.effect` 在卸载插件时恢复被包装的方法，注册表顺序与视图状态都不受影响。
+The sidebar browser (`@deepseek-ai/dsh-client-ui-workspace`) derives sections from the client Workspace snapshot (`IWorkspaces.list`) and renders them in `items` order; it exposes no extension point for reordering sections. The plugin therefore wraps that snapshot source on the client:
 
-所有代码都在模块工厂函数内部：浏览器端的客户端包会被拼接进共享的 combo 脚本，顶层绑定会和其他插件冲突。
+- `getSnapshot`: returns a snapshot whose `items` are ordered by recency while the conditions hold; when the order is unchanged it returns the original snapshot to avoid needless re-renders.
+- `subscribe`: also follows the session list, because the derived order changes with Session summaries; it forwards those changes only while sorting is active.
+- `insertBefore`: blocks Workspace order writes while sorting is active and resolves; dragging no longer rewrites the durable registry order.
+- The two `ctx.effect`s restore the wrapped methods when the plugin is unloaded; neither the registry order nor the view state is affected.
 
-## 已知限制
+All code lives inside the module factory: browser client bundles are concatenated into shared combo scripts, so top-level bindings would collide with other plugins.
 
-- 排序作用在客户端的全局工作区快照上，因此新建会话页的工作区选择器也按同样的顺序显示。
-- 排序视图下工作区块仍可拖动，但拖动不会改变显示，也不会写入持久顺序（见上文）。
-- 视图状态通过浏览器的本地存储读取，取版本号最大的 `dsh.workspace.view.vN` 键；未来 DSH 若改掉这个前缀或状态字段，插件需要同步更新。
-- 排序依据包含已归档的会话：一个工作区如果刚归档了最新会话，它仍可能排在前面。
-- 非当前的 blank 会话在侧边栏不可见，但仍计入排序键：刚新建、还没发消息的工作区也可能排到前面。
+## Known limitations
 
-## 目录结构
+- Sorting applies to the client's global workspace snapshot, so the workspace picker on the New Session page shows the same order.
+- Workspace rows remain draggable in the sorted view, but a drag changes neither the display nor the durable order (see above).
+- The view state is read from browser local storage, taking the highest `dsh.workspace.view.vN` key; if a future DSH changes that prefix or the state fields, the plugin must be updated.
+- Archived sessions still count: a workspace that just archived its newest Session can still rank first.
+- Non-current blank Sessions are invisible in the sidebar but still count: a workspace with only a freshly created Session (no messages yet) can rank first.
 
-| 路径 | 作用 |
+## Files
+
+| Path | Purpose |
 | --- | --- |
-| `package.json` | 包清单：`dsh.bundle.patch` 与 `dsh.client` 声明 |
-| `cordis.patch.yml` | 插入 Loader 条目 `workspace-recency-order` |
-| `index.js` | Host 半：空实现，只为让客户端半随条目加载 |
-| `client.js` | 客户端半：包装工作区快照源并排序 |
-| `locale/en.json`、`locale/zh.json` | 插件标题与描述 |
-| `test/client.test.js` | 客户端行为测试（`npm test`） |
-| `icon.svg` | 插件图标 |
+| `README.md` | English documentation (default) |
+| `README.zh.md` | Chinese documentation |
+| `package.json` | Package manifest: `dsh.bundle.patch` and `dsh.client` |
+| `cordis.patch.yml` | Inserts the Loader row `workspace-recency-order` |
+| `index.js` | Host half: empty, only loads the client half with the row |
+| `client.js` | Client half: wraps the workspace snapshot and orders sections |
+| `locale/en.json`, `locale/zh.json` | Plugin title and description |
+| `test/client.test.js` | Client behavior tests (`npm test`) |
+| `icon.svg` | Plugin icon |
