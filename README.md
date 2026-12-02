@@ -55,5 +55,4 @@ DSH 原本只对工作区内部的会话按最近更新排序，工作区块本�
 | `index.js` | Host 半：空实现，只为让客户端半随条目加载 |
 | `client.js` | 客户端半：包装工作区快照源并排序 |
 | `locale/en.json`、`locale/zh.json` | 插件标题与描述 |
-| `docs/DETAIL.md` | 插件详情页的说明文档 |
 | `icon.svg` | 插件图标 |
