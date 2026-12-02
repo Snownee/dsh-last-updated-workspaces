@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node test/client.test.js"
+  },
   "description": "Orders sidebar workspace groups by their most recently updated session.",
   "exports": {
     ".": "./index.js",
