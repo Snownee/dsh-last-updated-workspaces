@@ -37,6 +37,8 @@ window.__ModuleLoader__.load({
 
     let cachedRaw = null
     let cachedView = DEFAULT_VIEW
+    /** Storage key this page reads; undefined until resolved, null while nothing is stored. */
+    let knownKey
 
     /**
      * Newest versioned key among the sidebar's persisted view states.
@@ -82,8 +84,13 @@ window.__ModuleLoader__.load({
      * @returns raw text and parsed state, both cached until the stored text changes.
      */
     function currentView() {
-      const key = findViewKey()
-      const raw = key === null ? null : localStorage.getItem(key)
+      if (knownKey === undefined) knownKey = findViewKey()
+      let raw = knownKey === null ? null : localStorage.getItem(knownKey)
+      if (raw === null) {
+        // First persistence after page load, or the sidebar cleared its store.
+        knownKey = findViewKey()
+        raw = knownKey === null ? null : localStorage.getItem(knownKey)
+      }
       if (raw !== cachedRaw) {
         cachedRaw = raw
         cachedView = raw === null ? DEFAULT_VIEW : parseView(raw)
