@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Workspace sections in recency order">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#1f6feb"/>
+  <rect x="13" y="15" width="38" height="7" rx="3.5" fill="#ffffff"/>
+  <rect x="13" y="28" width="28" height="7" rx="3.5" fill="#c7dbff"/>
+  <rect x="13" y="41" width="20" height="7" rx="3.5" fill="#9dc0ff"/>
+  <circle cx="48" cy="44" r="8" fill="#ffffff"/>
+  <path d="M48 39.5v4.5l3 1.8" fill="none" stroke="#1f6feb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

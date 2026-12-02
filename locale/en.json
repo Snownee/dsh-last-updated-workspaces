@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Recently updated workspace order",
+    "description": "Orders sidebar workspace sections by their latest session activity while the sidebar groups by workspace and sorts by Last updated.",
+    "detail": "docs/DETAIL.md"
+  }
+}
