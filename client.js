@@ -29,6 +29,9 @@ window.__ModuleLoader__.load({
     /** Prefix of the sidebar browser's persisted view state (`dsh.workspace.view.v5`). */
     const VIEW_STATE_PREFIX = 'dsh.workspace.view.'
 
+    /** Version suffix of the persisted key; an older DSH version must not win. */
+    const VIEW_STATE_VERSION = /^v(\d+)$/
+
     /** View state the browser starts with before it persists a choice. */
     const DEFAULT_VIEW = Object.freeze({ groupBy: 'workspace', orderBy: 'updated' })
 
@@ -36,18 +39,35 @@ window.__ModuleLoader__.load({
     let cachedView = DEFAULT_VIEW
 
     /**
+     * Newest versioned key among the sidebar's persisted view states.
+     * Keys from an older DSH release or an abandoned experiment must not
+     * shadow the current one, and enumeration order is unspecified.
+     * @returns the key, or null when the browser never persisted a view.
+     */
+    function findViewKey() {
+      let key = null
+      let version = -1
+      for (let index = 0; index < localStorage.length; index++) {
+        const candidate = localStorage.key(index)
+        if (candidate === null || !candidate.startsWith(VIEW_STATE_PREFIX)) continue
+        const match = VIEW_STATE_VERSION.exec(candidate.slice(VIEW_STATE_PREFIX.length))
+        if (match === null) continue
+        const candidateVersion = Number(match[1])
+        if (candidateVersion <= version) continue
+        key = candidate
+        version = candidateVersion
+      }
+      return key
+    }
+
+    /**
      * Read the sidebar browser's saved view state.
      * The browser persists its whole store as JSON under one versioned key.
      * @returns raw text and parsed state, both cached until the stored text changes.
      */
     function currentView() {
-      let raw = null
-      for (let index = 0; index < localStorage.length; index++) {
-        const key = localStorage.key(index)
-        if (key === null || !key.startsWith(VIEW_STATE_PREFIX)) continue
-        raw = localStorage.getItem(key)
-        break
-      }
+      const key = findViewKey()
+      const raw = key === null ? null : localStorage.getItem(key)
       if (raw !== cachedRaw) {
         cachedRaw = raw
         cachedView = raw === null ? DEFAULT_VIEW : JSON.parse(raw)
