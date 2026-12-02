@@ -61,6 +61,22 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * Parse one persisted view state, falling back to the default view when the
+     * stored text is damaged or is not a JSON object.
+     * @param raw - stored JSON text.
+     * @returns the parsed state.
+     */
+    function parseView(raw) {
+      try {
+        const parsed = JSON.parse(raw)
+        if (typeof parsed === 'object' && parsed !== null) return parsed
+      } catch (error) {
+        console.error('workspace-recency-order: ignoring unreadable view state', error)
+      }
+      return DEFAULT_VIEW
+    }
+
+    /**
      * Read the sidebar browser's saved view state.
      * The browser persists its whole store as JSON under one versioned key.
      * @returns raw text and parsed state, both cached until the stored text changes.
@@ -70,7 +86,7 @@ window.__ModuleLoader__.load({
       const raw = key === null ? null : localStorage.getItem(key)
       if (raw !== cachedRaw) {
         cachedRaw = raw
-        cachedView = raw === null ? DEFAULT_VIEW : JSON.parse(raw)
+        cachedView = raw === null ? DEFAULT_VIEW : parseView(raw)
       }
       return { raw: raw ?? '', view: cachedView }
     }
