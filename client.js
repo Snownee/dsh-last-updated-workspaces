@@ -12,10 +12,11 @@
  *
  * The wrapper is active only while the persisted view state says grouping is
  * not the single list and ordering is Last updated, so Manual ordering keeps
- * its dragged positions and the flat list is untouched. The durable registry
- * order is never written: switching back to Manual restores the arrangement
- * the user left, and a Workspace dragged while the sorted view is showing
- * snaps back to its recency position on the next snapshot.
+ * its dragged positions and the flat list is untouched. While it is active,
+ * Workspace reorders are suppressed: the sidebar keeps its drag affordance,
+ * but a drop no longer writes the durable registry order, so the arrangement
+ * the user left in Manual ordering survives and the dragged row keeps its
+ * recency position.
  *
  * Everything lives inside the factory: browser client bundles are concatenated
  * into shared combo scripts, so top-level bindings would collide with other
@@ -101,14 +102,19 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Wrap the Client Workspace snapshot source for this plugin's lifetime.
+     * Wrap the Client Workspace snapshot source and suppress registry reorders
+     * for this plugin's lifetime.
      * @param ctx - Client plugin context.
      */
     function apply(ctx) {
-      const workspaceList = ctx.get('workspaces').list
+      const workspaces = ctx.get('workspaces')
+      const workspaceList = workspaces.list
       const sessionList = ctx.get('sessions').list
       const workspaceGetSnapshot = workspaceList.getSnapshot
       const workspaceSubscribe = workspaceList.subscribe
+      const workspaceInsertBefore = workspaces.insertBefore
+      /** Own `insertBefore` a previously applied plugin installed, when there is one. */
+      const previousInsertBefore = Object.getOwnPropertyDescriptor(workspaces, 'insertBefore')?.value
       let cachedSource
       let cachedSummaries
       let cachedRawView
@@ -140,6 +146,28 @@ window.__ModuleLoader__.load({
           unsubscribeSessions()
         }
       }
+
+      /**
+       * Suppress Workspace reorders while the sorted view is showing.
+       * The sidebar keeps its drag affordance, but a drop would otherwise write
+       * the durable registry order computed from recency positions, silently
+       * replacing the arrangement Manual ordering shows.
+       * @param workspaceId - Workspace to move.
+       * @param beforeWorkspaceId - anchor Workspace; omitted appends.
+       * @returns the completed call when blocked, otherwise the original call's promise.
+       */
+      const insertBefore = function insertBefore(workspaceId, beforeWorkspaceId) {
+        if (wantsRecency(currentView().view)) return Promise.resolve()
+        return workspaceInsertBefore.call(this, workspaceId, beforeWorkspaceId)
+      }
+
+      ctx.effect(() => {
+        workspaces.insertBefore = insertBefore
+        return () => {
+          if (previousInsertBefore === undefined) delete workspaces.insertBefore
+          else workspaces.insertBefore = previousInsertBefore
+        }
+      }, 'workspace-recency-order: keep the registry order while sorted')
 
       ctx.effect(() => {
         workspaceList.getSnapshot = getSnapshot
