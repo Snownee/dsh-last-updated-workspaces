@@ -24,7 +24,7 @@
  */
 
 window.__ModuleLoader__.load({
-  id: '@local/workspace-recency-order',
+  id: 'dsh-last-updated-workspaces',
   factory() {
     /** Prefix of the sidebar browser's persisted view state (`dsh.workspace.view.v5`). */
     const VIEW_STATE_PREFIX = 'dsh.workspace.view.'
@@ -76,12 +76,12 @@ window.__ModuleLoader__.load({
         if (typeof parsed === 'object' && parsed !== null) {
           if (!reportedShape && typeof parsed.orderBy !== 'string' && typeof parsed.groupBy !== 'string') {
             reportedShape = true
-            console.warn('workspace-recency-order: unrecognized view state; leaving the workspace order unchanged')
+            console.warn('dsh-last-updated-workspaces: unrecognized view state; leaving the workspace order unchanged')
           }
           return parsed
         }
       } catch (error) {
-        console.error('workspace-recency-order: ignoring unreadable view state', error)
+        console.error('dsh-last-updated-workspaces: ignoring unreadable view state', error)
       }
       return DEFAULT_VIEW
     }
@@ -222,7 +222,7 @@ window.__ModuleLoader__.load({
           if (previousInsertBefore === undefined) delete workspaces.insertBefore
           else workspaces.insertBefore = previousInsertBefore
         }
-      }, 'workspace-recency-order: keep the registry order while sorted')
+      }, 'dsh-last-updated-workspaces: keep the registry order while sorted')
 
       ctx.effect(() => {
         workspaceList.getSnapshot = getSnapshot
@@ -231,7 +231,7 @@ window.__ModuleLoader__.load({
           workspaceList.getSnapshot = workspaceGetSnapshot
           workspaceList.subscribe = workspaceSubscribe
         }
-      }, 'workspace-recency-order: Workspace section order')
+      }, 'dsh-last-updated-workspaces: Workspace section order')
     }
 
     return { inject: ['workspaces', 'sessions'], apply }

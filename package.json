@@ -1,5 +1,5 @@
 {
-  "name": "@local/workspace-recency-order",
+  "name": "dsh-last-updated-workspaces",
   "version": "1.0.0",
   "private": true,
   "type": "module",

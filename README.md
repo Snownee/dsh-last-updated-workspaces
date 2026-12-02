@@ -69,7 +69,7 @@ All code lives inside the module factory: browser client bundles are concatenate
 | `README.md` | English documentation (default) |
 | `README.zh.md` | Chinese documentation |
 | `package.json` | Package manifest: `dsh.bundle.patch` and `dsh.client` |
-| `cordis.patch.yml` | Inserts the Loader row `workspace-recency-order` |
+| `cordis.patch.yml` | Inserts the Loader row `dsh-last-updated-workspaces` |
 | `index.js` | Host half: empty, only loads the client half with the row |
 | `client.js` | Client half: wraps the workspace snapshot and orders sections |
 | `locale/en.json`, `locale/zh.json` | Plugin title and description |

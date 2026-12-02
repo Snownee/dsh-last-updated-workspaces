@@ -63,7 +63,7 @@ English: [README.md](README.md)（默认文档）
 | `README.md` | 英文文档（默认） |
 | `README.zh.md` | 中文文档（本文件） |
 | `package.json` | 包清单：`dsh.bundle.patch` 与 `dsh.client` 声明 |
-| `cordis.patch.yml` | 插入 Loader 条目 `workspace-recency-order` |
+| `cordis.patch.yml` | 插入 Loader 条目 `dsh-last-updated-workspaces` |
 | `index.js` | Host 半：空实现，只为让客户端半随条目加载 |
 | `client.js` | 客户端半：包装工作区快照源并排序 |
 | `locale/en.json`、`locale/zh.json` | 插件标题与描述 |

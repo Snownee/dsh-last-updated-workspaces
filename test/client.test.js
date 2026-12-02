@@ -149,7 +149,7 @@ async function test(name, run) {
 
 await test('registers the package id and injects both services', () => {
   const { registration, plugin } = startApplication(ITEMS, SUMMARIES)
-  assert.equal(registration.id, '@local/workspace-recency-order')
+  assert.equal(registration.id, 'dsh-last-updated-workspaces')
   assert.deepEqual([...plugin.inject], ['workspaces', 'sessions'])
 })
 
