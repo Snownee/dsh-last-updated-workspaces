@@ -7,6 +7,11 @@
     "test": "node test/client.test.js"
   },
   "description": "Orders sidebar workspace groups by their most recently updated session.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Snownee/dsh-last-updated-workspace.git"
+  },
+  "homepage": "https://github.com/Snownee/dsh-last-updated-workspace#readme",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

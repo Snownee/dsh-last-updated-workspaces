@@ -18,7 +18,12 @@ English: [README.md](README.md)（默认文档）
 
 ## 安装
 
-这是一个 DSH bundle，在 Plugins 的「Add plugin」里选择这个本地目录即可；也可以让 agent 调用 `plugin_manager` 的 `install_bundle`，目标填该目录的绝对路径。
+这是一个 DSH bundle，发布在 [Snownee/dsh-last-updated-workspace](https://github.com/Snownee/dsh-last-updated-workspace)，直接从仓库安装，没有 npm 发布。
+
+- **插件页**：点「Add plugin」，在包名输入框里填 `github:Snownee/dsh-last-updated-workspace`。
+- **让 agent 安装**：调用 `plugin_manager`，`action` 填 `install_bundle`，target 填同一个 spec。
+
+两者安装的都是默认分支。要固定版本就在后面加上完整 commit：`github:Snownee/dsh-last-updated-workspace#<sha>`；只有固定到 commit 的安装才会在插件页出现「更新」，按分支安装的版本需要卸载后重装来升级。
 
 安装后它出现在 **设置 → 插件** 里，标题为「工作区按最近更新排序」。插件没有配置项。
 
