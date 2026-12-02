@@ -24,12 +24,12 @@ The current mode is read from the sidebar's persisted view state: the highest-ve
 
 ## Install
 
-This is a DSH bundle published at [Snownee/dsh-last-updated-workspace](https://github.com/Snownee/dsh-last-updated-workspace). It installs from that repository; there is no npm release.
+This is a DSH bundle published at [Snownee/dsh-last-updated-workspaces](https://github.com/Snownee/dsh-last-updated-workspaces). It installs from that repository; there is no npm release.
 
-- **Plugins page:** click **Add plugin** and enter `github:Snownee/dsh-last-updated-workspace` in the package field.
+- **Plugins page:** click **Add plugin** and enter `github:Snownee/dsh-last-updated-workspaces` in the package field.
 - **Agent:** call `plugin_manager` with `action: install_bundle` and the same spec as `target`.
 
-Both install the default branch. Append a full commit to pin one, `github:Snownee/dsh-last-updated-workspace#<sha>`; only a commit pin gets an Update action in Plugins, while a branch installation is upgraded by removing and reinstalling it.
+Both install the default branch. Append a full commit to pin one, `github:Snownee/dsh-last-updated-workspaces#<sha>`; only a commit pin gets an Update action in Plugins, while a branch installation is upgraded by removing and reinstalling it.
 
 After installation it appears in **Settings → Plugins** as "Recently updated workspace order". It has no options.
 

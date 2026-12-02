@@ -9,9 +9,9 @@
   "description": "Orders sidebar workspace groups by their most recently updated session.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Snownee/dsh-last-updated-workspace.git"
+    "url": "git+https://github.com/Snownee/dsh-last-updated-workspaces.git"
   },
-  "homepage": "https://github.com/Snownee/dsh-last-updated-workspace#readme",
+  "homepage": "https://github.com/Snownee/dsh-last-updated-workspaces#readme",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
