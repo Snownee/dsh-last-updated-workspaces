@@ -266,6 +266,21 @@ for (const [name, stored] of [['damaged JSON', '{not json'], ['JSON null', 'null
   })
 }
 
+await test('reports an unrecognized view shape once', () => {
+  const warnings = []
+  const originalWarn = console.warn
+  console.warn = (...args) => { warnings.push(args) }
+  try {
+    const { workspaceList, storage } = startApplication(ITEMS, SUMMARIES, [[VIEW_KEY, JSON.stringify({ layout: 'grouped' })]])
+    assert.deepEqual(orderOf(workspaceList), ['a', 'b'])
+    storage.setItem(VIEW_KEY, JSON.stringify({ layout: 'split' }))
+    assert.deepEqual(orderOf(workspaceList), ['a', 'b'])
+    assert.equal(warnings.length, 1, 'the shape change is reported once per page')
+  } finally {
+    console.warn = originalWarn
+  }
+})
+
 await test('resolves the view key once per page', () => {
   const { workspaceList, storage } = startApplication(ITEMS, SUMMARIES, [[VIEW_KEY, MANUAL]])
   workspaceList.getSnapshot()

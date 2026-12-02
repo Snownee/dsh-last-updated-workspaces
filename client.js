@@ -39,6 +39,8 @@ window.__ModuleLoader__.load({
     let cachedView = DEFAULT_VIEW
     /** Storage key this page reads; undefined until resolved, null while nothing is stored. */
     let knownKey
+    /** Whether an unrecognized view-state shape was already reported. */
+    let reportedShape = false
 
     /**
      * Newest versioned key among the sidebar's persisted view states.
@@ -71,7 +73,13 @@ window.__ModuleLoader__.load({
     function parseView(raw) {
       try {
         const parsed = JSON.parse(raw)
-        if (typeof parsed === 'object' && parsed !== null) return parsed
+        if (typeof parsed === 'object' && parsed !== null) {
+          if (!reportedShape && typeof parsed.orderBy !== 'string' && typeof parsed.groupBy !== 'string') {
+            reportedShape = true
+            console.warn('workspace-recency-order: unrecognized view state; leaving the workspace order unchanged')
+          }
+          return parsed
+        }
       } catch (error) {
         console.error('workspace-recency-order: ignoring unreadable view state', error)
       }
